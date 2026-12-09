@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 겨울방학 여행지 탐색기</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --missing-bg: #fee2e2;
+      --missing-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 24px 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.15);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .notice-banner {
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid #fcd34d;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .filter-panel {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .form-group select,
+    .form-group input {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background-color: #ffffff;
+      color: var(--text-main);
+    }
+
+    .filter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .summary-card .label {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .summary-card .value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .summary-card .sub-note {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .card.missing-card {
+      border-color: #fca5a5;
+      background-color: #fffafa;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .badge-theme {
+      background-color: #f0fdf4;
+      color: #15803d;
+    }
+
+    .badge-missing {
+      background-color: var(--missing-bg);
+      color: var(--missing-text);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .card-meta {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+
+    .price-box {
+      background-color: #f1f5f9;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .price-box.missing {
+      background-color: var(--missing-bg);
+      color: var(--missing-text);
+    }
+
+    .price-main {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .price-box.missing .price-main {
+      color: var(--missing-text);
+    }
+
+    .price-detail {
+      font-size: 0.83rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .info-list {
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .info-list div strong {
+      color: var(--text-sub);
+      display: inline-block;
+      min-width: 78px;
+    }
+
+    .spots-section {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: auto;
+    }
+
+    .spots-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .spot-item {
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .spot-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .spot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .spot-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .spot-desc {
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    .spot-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .spot-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .spot-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      background-color: var(--card-bg);
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-sub);
+      grid-column: 1 / -1;
+    }
+
+    .empty-state h3 {
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-top: 32px;
+      padding-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      header h1 {
+        font-size: 1.35rem;
+      }
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>❄️ 나의 겨울방학 여행지 탐색기</h1>
+      <p>인천 출발 · 3박 4일 · 2인 1실 기준 여행상품 및 추천 관광명소 데이터 탐색</p>
+    </header>
+
+    <div class="notice-banner">
+      ⚠️ <strong>안내:</strong> 표시된 항공사, 호텔, 관광지 및 비용(항공료·숙박비·현지경비)은 <strong>수업용 계획 추정치</strong>이며 실제 예약 확정 가격이나 예약 가능 여부를 보장하지 않습니다. 실제 예약 전 반드시 공식 사이트에서 최신 요금과 운영 정보를 확인하세요.
+    </div>
+
+    <section class="filter-panel" aria-label="여행 조건 검색">
+      <div class="filter-grid">
+        <div class="form-group">
+          <label for="filterDate">출발일</label>
+          <select id="filterDate">
+            <option value="">전체 출발일</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterCountry">국가</label>
+          <select id="filterCountry">
+            <option value="">전체 국가</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterCity">도시</label>
+          <select id="filterCity">
+            <option value="">전체 도시</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterTheme">여행테마</label>
+          <select id="filterTheme">
+            <option value="">전체 테마</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterBudget">1인 예산 상한 (원)</label>
+          <input type="number" id="filterBudget" placeholder="예: 800000" step="10000" min="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="filterFlight">최대 비행시간 (시간)</label>
+          <input type="number" id="filterFlight" placeholder="예: 4" step="0.5" min="0" />
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <label class="checkbox-label">
+          <input type="checkbox" id="includeMissing" checked />
+          '가격 확인 필요'(항공료 또는 숙박비 누락) 상품도 함께 보기
+        </label>
+        <div class="btn-group">
+          <button type="button" class="btn-secondary" id="resetBtn">조건 초기화</button>
+          <button type="button" class="btn-primary" id="searchBtn">조건 검색</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-bar" aria-label="검색 결과 요약">
+      <div class="summary-card">
+        <div class="label">검색된 여행상품 수</div>
+        <div class="value" id="totalCount">0건</div>
+        <div class="sub-note" id="validCountNote">가격 확인 완료: 0건 / 가격 확인 필요: 0건</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">평균 1인 예상총경비</div>
+        <div class="value" id="avgCost">-</div>
+        <div class="sub-note">항공료·숙박비가 모두 확인된 상품 기준</div>
+      </div>
+    </section>
+
+    <main id="resultsContainer" class="results-grid"></main>
+
+    <footer>
+      데이터 출처: week14.xlsx (수업용 실습 데이터) · 원자료 값 및 URL 임의 수정 없음
+    </footer>
+  </div>
+
+  <!-- 같은 폴더의 data.js 불러오기 -->
+  <script src="data.js"></script>
+
+  <script>
+    (function () {
+      // const / let / var / window 어떤 방식으로 선언되었든 모두 안전하게 읽어오는 탐색기
+      function getLexicalBinding(name) {
+        try {
+          return Function("return typeof " + name + " !== 'undefined' ? " + name + " : undefined;")();
+        } catch (e) {
+          return undefined;
+        }
+      }
+
+      function classifyData(products, spots, candidate) {
+        if (!candidate) return;
+
+        if (Array.isArray(candidate) && candidate.length > 0 && typeof candidate[0] === "object" && candidate[0] !== null) {
+          const sample = candidate[0];
+          const keys = Object.keys(sample);
+          const isProduct = keys.some((k) =>
+            ["국가", "도시", "출발일", "왕복항공료_1인_원", "예상총경비_1인_원", "항공사_예시", "country", "city", "depart_date"].includes(k)
+          );
+          const isSpot = keys.some((k) =>
+            ["명소명", "관광명소", "관광명소명", "예상체류시간", "체류시간", "정보URL", "spot_name", "duration"].includes(k)
+          );
+
+          if (isSpot && !isProduct && spots.length === 0) {
+            spots.push(...candidate);
+          } else if (isProduct && products.length === 0) {
+            products.push(...candidate);
+          }
+        } else if (typeof candidate === "object" && !Array.isArray(candidate)) {
+          for (const subKey of Object.keys(candidate)) {
+            classifyData(products, spots, candidate[subKey]);
+          }
+        }
+      }
+
+      function extractAllData() {
+        const products = [];
+        const spots = [];
+
+        const commonNames = [
+          "TRAVEL_DATA", "travelData", "travel_data",
+          "TRAVEL_PACKAGES", "travelPackages", "travel_packages",
+          "PACKAGES", "packages", "PRODUCTS", "products",
+          "ATTRACTIONS", "attractions", "SPOTS", "spots",
+          "LANDMARKS", "landmarks", "DATA", "data", "week14Data"
+        ];
+
+        for (const name of commonNames) {
+          const val = window[name] !== undefined ? window[name] : getLexicalBinding(name);
+          classifyData(products, spots, val);
+        }
+
+        if (products.length === 0) {
+          for (const key of Object.keys(window)) {
+            classifyData(products, spots, window[key]);
+          }
+        }
+
+        return { products, spots };
+      }
+
+      function getVal(obj, keys) {
+        if (!obj) return null;
+        for (const k of keys) {
+          if (
+            obj[k] !== undefined &&
+            obj[k] !== null &&
+            String(obj[k]).trim() !== "" &&
+            String(obj[k]).toLowerCase() !== "nan" &&
+            String(obj[k]).toLowerCase() !== "none"
+          ) {
+            return obj[k];
+          }
+        }
+        return null;
+      }
+
+      function parseNumber(val) {
+        if (val === null || val === undefined || val === "") return null;
+        if (typeof val === "number") return Number.isFinite(val) ? val : null;
+        const cleaned = String(val).replace(/[^0-9.-]/g, "");
+        if (cleaned === "") return null;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : null;
+      }
+
+      function formatWon(num) {
+        if (num === null || num === undefined || !Number.isFinite(num)) return "-";
+        return Math.round(num).toLocaleString("ko-KR") + "원";
+      }
+
+      const raw = extractAllData();
+      const resultsContainer = document.getElementById("resultsContainer");
+
+      if (!raw.products || raw.products.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>데이터(data.js)를 불러올 수 없습니다.</h3>
+            <p><strong>index.html</strong>과 <strong>data.js</strong>가 같은 폴더에 있는지, 그리고 파일 이름이 정확히 <strong>data.js</strong>인지 확인해 주세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const normalizedProducts = raw.products.map((item, idx) => {
+        const id = getVal(item, ["상품ID", "id", "package_id"]) || `#${idx + 1}`;
+        const country = getVal(item, ["국가", "country"]) || "";
+        const city = getVal(item, ["도시", "city"]) || "";
+        const departDate = String(getVal(item, ["출발일", "출발일자", "depart_date", "date"]) || "").split(" ")[0];
+        const theme = getVal(item, ["여행테마", "테마", "theme"]) || "";
+        const flightTime = parseNumber(getVal(item, ["비행시간", "비행시간_시간", "비행소요시간", "flight_hours", "flight_time"]));
+
+        const airCost = parseNumber(getVal(item, ["왕복항공료_1인_원", "왕복항공료", "항공료", "airfare"]));
+        const hotelCost = parseNumber(getVal(item, ["숙박비_1실3박_2인_원", "숙박비_2인", "숙박비", "hotel_cost"]));
+        const localCost = parseNumber(getVal(item, ["현지경비_1인_원", "현지경비", "local_cost"])) || 0;
+
+        // 항공료 또는 숙박비 중 하나라도 누락되면 예산 추천 제외 및 '가격 확인 필요' 처리
+        const isMissingPrice = airCost === null || hotelCost === null;
+
+        let total1P = parseNumber(getVal(item, ["예상총경비_1인_원", "1인_예상총경비", "예상총경비", "total_cost_1p"]));
+        let total2P = parseNumber(getVal(item, ["예상총경비_2인_원", "2인_예상총경비", "total_cost_2p"]));
+
+        if (!isMissingPrice) {
+          if (total1P === null) {
+            total1P = airCost + hotelCost / 2 + localCost;
+          }
+          if (total2P === null) {
+            total2P = total1P * 2;
+          }
+        } else {
+          total1P = null;
+          total2P = null;
+        }
+
+        const airline = getVal(item, ["항공사_예시", "항공사", "airline"]) || "정보 없음";
+        const hotelName = getVal(item, ["호텔명_예시", "호텔명", "hotel_name"]) || "정보 없음";
+        const hotelLocation = getVal(item, ["호텔위치", "호텔_위치", "hotel_location"]) || "정보 없음";
+
+        let itemSpots = item.attractions || item.spots || item.관광명소 || null;
+        if (!Array.isArray(itemSpots) || itemSpots.length === 0) {
+          itemSpots = raw.spots.filter((s) => {
+            const sCity = getVal(s, ["도시", "city"]);
+            const sCountry = getVal(s, ["국가", "country"]);
+            if (sCity && city) return String(sCity).trim() === String(city).trim();
+            if (sCountry && country) return String(sCountry).trim() === String(country).trim();
+            return false;
+          });
+        }
+
+        const formattedSpots = (itemSpots || []).slice(0, 4).map((s) => ({
+          name: getVal(s, ["명소명", "관광명소명", "이름", "name", "spot_name"]) || "",
+          theme: getVal(s, ["테마", "여행테마", "분류", "theme", "category"]) || "",
+          desc: getVal(s, ["소개", "설명", "한줄소개", "description", "summary"]) || "",
+          duration: getVal(s, ["예상체류시간", "체류시간", "소요시간", "duration", "stay_time"]) || "",
+          url: getVal(s, ["정보URL", "URL", "url", "link", "공식URL"]) || ""
+        }));
+
+        return {
+          id,
+          country,
+          city,
+          departDate,
+          theme,
+          flightTime,
+          airCost,
+          hotelCost,
+          total1P,
+          total2P,
+          isMissingPrice,
+          airline,
+          hotelName,
+          hotelLocation,
+          spots: formattedSpots
+        };
+      });
+
+      const filterDate = document.getElementById("filterDate");
+      const filterCountry = document.getElementById("filterCountry");
+      const filterCity = document.getElementById("filterCity");
+      const filterTheme = document.getElementById("filterTheme");
+      const filterBudget = document.getElementById("filterBudget");
+      const filterFlight = document.getElementById("filterFlight");
+      const includeMissing = document.getElementById("includeMissing");
+
+      function populateSelect(selectEl, values) {
+        const unique = Array.from(new Set(values.filter(Boolean))).sort();
+        unique.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          opt.textContent = v;
+          selectEl.appendChild(opt);
+        });
+      }
+
+      populateSelect(filterDate, normalizedProducts.map((p) => p.departDate));
+      populateSelect(filterCountry, normalizedProducts.map((p) => p.country));
+      populateSelect(filterCity, normalizedProducts.map((p) => p.city));
+
+      const allThemes = [];
+      normalizedProducts.forEach((p) => {
+        if (p.theme) {
+          p.theme.split(/[,/·]/).forEach((t) => {
+            const trimmed = t.trim();
+            if (trimmed) allThemes.push(trimmed);
+          });
+        }
+      });
+      populateSelect(filterTheme, allThemes);
+
+      filterCountry.addEventListener("change", () => {
+        const selectedCountry = filterCountry.value;
+        const currentCity = filterCity.value;
+        filterCity.innerHTML = '<option value="">전체 도시</option>';
+        const cities = normalizedProducts
+          .filter((p) => !selectedCountry || p.country === selectedCountry)
+          .map((p) => p.city);
+        populateSelect(filterCity, cities);
+        if (cities.includes(currentCity)) {
+          filterCity.value = currentCity;
+        }
+      });
+
+      function render() {
+        const dateVal = filterDate.value;
+        const countryVal = filterCountry.value;
+        const cityVal = filterCity.value;
+        const themeVal = filterTheme.value;
+        const budgetVal = parseNumber(filterBudget.value);
+        const flightVal = parseNumber(filterFlight.value);
+        const showMissing = includeMissing.checked;
+
+        const filtered = normalizedProducts.filter((p) => {
+          if (dateVal && p.departDate !== dateVal) return false;
+          if (countryVal && p.country !== countryVal) return false;
+          if (cityVal && p.city !== cityVal) return false;
+          if (themeVal && !p.theme.includes(themeVal)) return false;
+
+          if (flightVal !== null) {
+            if (p.flightTime === null || p.flightTime > flightVal) return false;
+          }
+
+          if (p.isMissingPrice) {
+            if (budgetVal !== null) return false;
+            return showMissing;
+          } else {
+            if (budgetVal !== null && p.total1P > budgetVal) return false;
+          }
+
+          return true;
+        });
+
+        const validItems = filtered.filter((p) => !p.isMissingPrice);
+        const missingItems = filtered.filter((p) => p.isMissingPrice);
+        const orderedItems = [...validItems, ...missingItems];
+
+        document.getElementById("totalCount").textContent = `${orderedItems.length}건`;
+        document.getElementById("validCountNote").textContent =
+          `가격 확인 완료: ${validItems.length}건 / 가격 확인 필요: ${missingItems.length}건`;
+
+        if (validItems.length > 0) {
+          const sum = validItems.reduce((acc, cur) => acc + cur.total1P, 0);
+          document.getElementById("avgCost").textContent = formatWon(sum / validItems.length);
+        } else {
+          document.getElementById("avgCost").textContent = "계산 불가";
+        }
+
+        if (orderedItems.length === 0) {
+          resultsContainer.innerHTML = `
+            <div class="empty-state">
+              <h3>조건에 맞는 여행상품이 없습니다.</h3>
+              <p>예산 상한이나 비행시간을 조금 넓히거나, '조건 초기화' 버튼을 눌러 다른 조건으로 다시 검색해 보세요.</p>
+            </div>
+          `;
+          return;
+        }
+
+        resultsContainer.innerHTML = orderedItems
+          .map((p) => {
+            const flightDisplay = p.flightTime !== null ? `${p.flightTime}시간` : "정보 없음";
+
+            const priceSection = p.isMissingPrice
+              ? `
+                <div class="price-box missing">
+                  <div class="price-main">⚠️ 가격 확인 필요</div>
+                  <div class="price-detail">
+                    왕복항공료(1인): ${p.airCost !== null ? formatWon(p.airCost) : "누락"} ·
+                    숙박비(2인 3박): ${p.hotelCost !== null ? formatWon(p.hotelCost) : "누락"}
+                  </div>
+                </div>
+              `
+              : `
+                <div class="price-box">
+                  <div class="price-main">1인 예상총경비: ${formatWon(p.total1P)}</div>
+                  <div class="price-detail">
+                    2인 기준: ${formatWon(p.total2P)} (항공료 ${formatWon(p.airCost)} / 숙박비 2인 ${formatWon(p.hotelCost)})
+                  </div>
+                </div>
+              `;
+
+            const spotsHtml =
+              p.spots.length > 0
+                ? p.spots
+                    .map(
+                      (s) => `
+                  <div class="spot-item">
+                    <div class="spot-header">
+                      <span>${escapeHtml(s.name)}</span>
+                      ${s.theme ? `<span class="spot-tag">${escapeHtml(s.theme)}</span>` : ""}
+                    </div>
+                    ${s.desc ? `<div class="spot-desc">${escapeHtml(s.desc)}</div>` : ""}
+                    <div class="spot-footer">
+                      <span>⏱ 체류시간: ${escapeHtml(s.duration || "-")}</span>
+                      ${
+                        s.url
+                          ? `<a class="spot-link" href="${escapeAttr(s.url)}" target="_blank" rel="noopener noreferrer">공식/안내 정보 ↗</a>`
+                          : `<span>URL 없음</span>`
+                      }
+                    </div>
+                  </div>
+                `
+                    )
+                    .join("")
+                : `<div class="spot-item">연결된 관광명소 정보가 없습니다.</div>`;
+
+            return `
+              <article class="card ${p.isMissingPrice ? "missing-card" : ""}">
+                <div>
+                  <div class="card-header">
+                    <div class="badge-group">
+                      <span class="badge">${escapeHtml(p.country)}</span>
+                      ${p.theme ? `<span class="badge badge-theme">${escapeHtml(p.theme)}</span>` : ""}
+                      ${p.isMissingPrice ? `<span class="badge badge-missing">가격 확인 필요</span>` : ""}
+                    </div>
+                    <span class="card-meta">${escapeHtml(String(p.id))}</span>
+                  </div>
+                  <h2 class="card-title">${escapeHtml(p.city)} (${escapeHtml(p.country)})</h2>
+                  <div class="card-meta">📅 출발일: ${escapeHtml(p.departDate || "-")} · ✈️ 비행시간: ${escapeHtml(flightDisplay)}</div>
+                </div>
+
+                ${priceSection}
+
+                <div class="info-list">
+                  <div><strong>항공사 예시</strong> ${escapeHtml(p.airline)}</div>
+                  <div><strong>호텔명 예시</strong> ${escapeHtml(p.hotelName)}</div>
+                  <div><strong>호텔 위치</strong> ${escapeHtml(p.hotelLocation)}</div>
+                </div>
+
+                <div class="spots-section">
+                  <div class="spots-title">📍 추천 관광명소 (${p.spots.length}곳)</div>
+                  ${spotsHtml}
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function escapeAttr(url) {
+        const trimmed = String(url).trim();
+        if (/^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+        return "#";
+      }
+
+      document.getElementById("searchBtn").addEventListener("click", render);
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        filterDate.value = "";
+        filterCountry.value = "";
+        filterCity.innerHTML = '<option value="">전체 도시</option>';
+        populateSelect(filterCity, normalizedProducts.map((p) => p.city));
+        filterTheme.value = "";
+        filterBudget.value = "";
+        filterFlight.value = "";
+        includeMissing.checked = true;
+        render();
+      });
+
+      [filterDate, filterCountry, filterCity, filterTheme, includeMissing].forEach((el) => {
+        el.addEventListener("change", render);
+      });
+      [filterBudget, filterFlight].forEach((el) => {
+        el.addEventListener("keyup", (e) => {
+          if (e.key === "Enter") render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
